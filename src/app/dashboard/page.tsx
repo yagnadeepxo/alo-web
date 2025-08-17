@@ -64,10 +64,10 @@ function DayTile({ date, usage, onClick }: DayTileProps) {
 
   const getIntensityClass = (intensity: number) => {
     if (intensity === 0) return "bg-gray-100 border-gray-200"
-    if (intensity <= 1) return "bg-gray-200 border-gray-300"
-    if (intensity <= 2) return "bg-gray-400 border-gray-500"
-    if (intensity <= 3) return "bg-gray-600 border-gray-700"
-    return "bg-gray-800 border-gray-900"
+    if (intensity <= 1) return "bg-green-200 border-green-300"
+    if (intensity <= 2) return "bg-green-400 border-green-500"
+    if (intensity <= 3) return "bg-green-600 border-green-700"
+    return "bg-green-800 border-green-900"
   }
 
   return (
@@ -348,10 +348,10 @@ function ContributionGrid({ usageData }: { usageData: DailyUsage[] }) {
           <div className="text-sm text-gray-600">Less</div>
           <div className="flex items-center gap-1">
             <div className="w-3 h-3 bg-gray-100 border border-gray-200 rounded-sm"></div>
-            <div className="w-3 h-3 bg-gray-200 border border-gray-300 rounded-sm"></div>
-            <div className="w-3 h-3 bg-gray-400 border border-gray-500 rounded-sm"></div>
-            <div className="w-3 h-3 bg-gray-600 border border-gray-700 rounded-sm"></div>
-            <div className="w-3 h-3 bg-gray-800 border border-gray-900 rounded-sm"></div>
+            <div className="w-3 h-3 bg-green-200 border border-green-300 rounded-sm"></div>
+            <div className="w-3 h-3 bg-green-400 border border-green-500 rounded-sm"></div>
+            <div className="w-3 h-3 bg-green-600 border border-green-700 rounded-sm"></div>
+            <div className="w-3 h-3 bg-green-800 border border-green-900 rounded-sm"></div>
           </div>
           <div className="text-sm text-gray-600">More</div>
         </div>
