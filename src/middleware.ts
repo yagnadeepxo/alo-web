@@ -12,23 +12,23 @@ export async function middleware(req: NextRequest) {
   } = await supabase.auth.getSession()
 
   // If user is not signed in and trying to access protected routes
-  if (!session && req.nextUrl.pathname.startsWith('/dashboard')) {
-    return NextResponse.redirect(new URL('/login', req.url))
+  if (!session && req.nextUrl.pathname.startsWith('/a/dashboard')) {
+    return NextResponse.redirect(new URL('/auth/login', req.url))
   }
 
   // If user is signed in and trying to access login page
-  if (session && req.nextUrl.pathname === '/login') {
-    return NextResponse.redirect(new URL('/dashboard', req.url))
+  if (session && req.nextUrl.pathname === '/auth/login') {
+    return NextResponse.redirect(new URL('/a/dashboard', req.url))
   }
 
-  // Redirect root to login if not authenticated
-  if (!session && req.nextUrl.pathname === '/') {
-    return NextResponse.redirect(new URL('/login', req.url))
-  }
 
   // Redirect root to dashboard if authenticated
   if (session && req.nextUrl.pathname === '/') {
-    return NextResponse.redirect(new URL('/dashboard', req.url))
+    return NextResponse.redirect(new URL('/a/dashboard', req.url))
+  }
+
+  if (!session && req.nextUrl.pathname === '/create-username') {
+    return NextResponse.redirect(new URL('/auth/login', req.url))
   }
 
   return res

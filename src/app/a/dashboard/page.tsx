@@ -1,7 +1,6 @@
 "use client"
 
 import type React from "react"
-
 import { useEffect, useState } from "react"
 import { createClient } from "@/lib/supabase"
 import { useRouter } from "next/navigation"
@@ -18,6 +17,13 @@ interface DailyUsage {
   today_chatgpt_prompts: number
   today_claude_prompts: number
   today_perplexity_prompts: number
+  created_at: string
+  updated_at: string
+}
+
+interface UserProfile {
+  id: string
+  username: string | null
   created_at: string
   updated_at: string
 }
@@ -59,8 +65,7 @@ function DayTile({ date, usage, onClick }: DayTileProps) {
     ? usage.today_chatgpt_prompts + usage.today_claude_prompts + usage.today_perplexity_prompts
     : 0
 
-  // Calculate intensity based on total time and prompts (combined metric)
-  const intensity = Math.min(totalTime / 3600000 + totalPrompts / 10, 4) // Max intensity at 1 hour + 10 prompts
+  const intensity = Math.min(totalTime / 3600000 + totalPrompts / 10, 4)
 
   const getIntensityClass = (intensity: number) => {
     if (intensity === 0) return "bg-gray-100 border-gray-200"
@@ -119,7 +124,6 @@ function FloatingTooltip({ date, usage, position, onClose }: FloatingTooltipProp
           </div>
         ) : (
           <div className="space-y-3">
-            {/* ChatGPT */}
             <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
               <div className="flex items-center space-x-3">
                 <Image src="/chatgpt.png" alt="ChatGPT" width={24} height={24} className="rounded" />
@@ -135,7 +139,6 @@ function FloatingTooltip({ date, usage, position, onClose }: FloatingTooltipProp
               </div>
             </div>
 
-            {/* Claude */}
             <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
               <div className="flex items-center space-x-3">
                 <Image src="/claude.png" alt="Claude" width={24} height={24} className="rounded" />
@@ -151,7 +154,6 @@ function FloatingTooltip({ date, usage, position, onClose }: FloatingTooltipProp
               </div>
             </div>
 
-            {/* Perplexity */}
             <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
               <div className="flex items-center space-x-3">
                 <Image src="/perplexity.jpeg" alt="Perplexity" width={24} height={24} className="rounded" />
@@ -197,7 +199,6 @@ function ContributionGrid({ usageData }: { usageData: DailyUsage[] }) {
 
   const usageMap = new Map(
     usageData.map((usage) => {
-      // Ensure consistent date format without timezone issues
       const date = new Date(usage.date + "T00:00:00")
       const dateString =
         date.getFullYear() +
@@ -212,20 +213,16 @@ function ContributionGrid({ usageData }: { usageData: DailyUsage[] }) {
   const generateYearGrid = () => {
     const today = new Date()
     const currentYear = today.getFullYear()
-  
-    // Start from January 1st of current year
     const startDate = new Date(currentYear, 0, 1)
-  
-    // Find the Sunday before or on January 1st
     const startSunday = new Date(startDate)
     const dayOfWeek = startDate.getDay()
     if (dayOfWeek !== 0) {
       startSunday.setDate(startDate.getDate() - dayOfWeek)
     }
-  
+
     const dates = []
-    const totalWeeks = 53 // Full year grid
-  
+    const totalWeeks = 53
+
     for (let week = 0; week < totalWeeks; week++) {
       for (let day = 0; day < 7; day++) {
         const date = new Date(startSunday)
@@ -233,26 +230,24 @@ function ContributionGrid({ usageData }: { usageData: DailyUsage[] }) {
         dates.push(date)
       }
     }
-  
+
     return dates
   }
-  
+
   const dates = generateYearGrid()
   const weeks = []
-  
-  // Group dates by weeks
+
   for (let i = 0; i < dates.length; i += 7) {
     weeks.push(dates.slice(i, i + 7))
   }
-  
+
   const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
   const monthLabels = []
   let currentMonth = -1
-  
+
   for (let weekIndex = 0; weekIndex < weeks.length; weekIndex++) {
     const firstDayOfWeek = weeks[weekIndex][0]
-    
-    // Only add month labels for dates in the current year
+
     if (firstDayOfWeek && 
         firstDayOfWeek.getFullYear() === new Date().getFullYear() && 
         firstDayOfWeek.getMonth() !== currentMonth) {
@@ -304,7 +299,6 @@ function ContributionGrid({ usageData }: { usageData: DailyUsage[] }) {
             </div>
 
             <div className="flex">
-              {/* Day labels - properly aligned with grid rows */}
               <div className="flex flex-col justify-start mr-2">
                 {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day, index) => (
                   <div key={day} className="h-3 mb-1 text-xs text-gray-600 flex items-center justify-end w-6">
@@ -313,7 +307,6 @@ function ContributionGrid({ usageData }: { usageData: DailyUsage[] }) {
                 ))}
               </div>
 
-              {/* Grid - properly spaced to align with month labels */}
               <div className="flex gap-1">
                 {weeks.map((week, weekIndex) => (
                   <div key={weekIndex} className="flex flex-col gap-1">
@@ -321,7 +314,6 @@ function ContributionGrid({ usageData }: { usageData: DailyUsage[] }) {
                       const today = new Date()
                       const currentYear = today.getFullYear()
 
-                      // Only show tiles for current year and not future dates
                       if (date.getFullYear() !== currentYear || date > today) {
                         return <div key={dayIndex} className="w-3 h-3" />
                       }
@@ -343,7 +335,6 @@ function ContributionGrid({ usageData }: { usageData: DailyUsage[] }) {
           </div>
         </div>
 
-        {/* Legend */}
         <div className="flex items-center justify-between mt-6 pt-4 border-t border-gray-200">
           <div className="text-sm text-gray-600">Less</div>
           <div className="flex items-center gap-1">
@@ -371,6 +362,7 @@ function ContributionGrid({ usageData }: { usageData: DailyUsage[] }) {
 
 export default function DashboardPage() {
   const [user, setUser] = useState<User | null>(null)
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(null)
   const [loading, setLoading] = useState(true)
   const [usageData, setUsageData] = useState<DailyUsage[]>([])
   const [loadingUsage, setLoadingUsage] = useState(true)
@@ -388,6 +380,32 @@ export default function DashboardPage() {
 
     getUser()
   }, [supabase.auth])
+
+  useEffect(() => {
+    const fetchUserProfile = async () => {
+      if (!user) return
+
+      try {
+        const { data, error } = await supabase
+          .from("users")
+          .select("*")
+          .eq("id", user.id)
+          .single()
+
+        if (error) {
+          console.error("Error fetching user profile:", error)
+        } else {
+          setUserProfile(data)
+        }
+      } catch (error) {
+        console.error("Error fetching user profile:", error)
+      }
+    }
+
+    if (user) {
+      fetchUserProfile()
+    }
+  }, [user, supabase])
 
   useEffect(() => {
     const fetchUsageData = async () => {
@@ -420,7 +438,16 @@ export default function DashboardPage() {
   const handleSignOut = async () => {
     const { error } = await supabase.auth.signOut()
     if (!error) {
-      router.push("/login")
+      router.push("/auth/login")
+    }
+  }
+
+  const handleProfileClick = () => {
+    if (userProfile?.username) {
+      router.push(`/${userProfile.username}`)
+    } else {
+      // No username, redirect to create username flow
+      router.push("/create-username")
     }
   }
 
@@ -464,7 +491,6 @@ export default function DashboardPage() {
     )
   }
 
-  // Calculate some stats for the header
   const totalTime = usageData.reduce(
     (acc, usage) => acc + usage.chatgpt_total_time + usage.claude_total_time + usage.perplexity_total_time,
     0,
@@ -488,6 +514,12 @@ export default function DashboardPage() {
             <div className="flex items-center space-x-4">
               <span className="text-sm text-gray-700">Welcome, {user.user_metadata?.full_name || user.email}</span>
               <button
+                onClick={handleProfileClick}
+                className="bg-gray-100 hover:bg-gray-200 text-black px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200"
+              >
+                Profile
+              </button>
+              <button
                 onClick={handleSignOut}
                 className="bg-black hover:bg-gray-800 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200"
               >
@@ -499,7 +531,6 @@ export default function DashboardPage() {
       </nav>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Stats Overview */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           <div className="bg-white border border-gray-200 p-6 rounded-lg">
             <div className="text-2xl font-bold text-black">{formatTime(totalTime)}</div>
@@ -515,7 +546,6 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Contribution Grid */}
         {loadingUsage ? (
           <div className="bg-white border border-gray-200 p-6 rounded-lg">
             <div className="animate-pulse">
