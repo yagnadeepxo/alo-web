@@ -447,7 +447,7 @@ export default function DashboardPage() {
       router.push(`/${userProfile.username}`)
     } else {
       // No username, redirect to create username flow
-      router.push("/create-username")
+      router.push("/a/create-username")
     }
   }
 
