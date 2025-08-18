@@ -377,11 +377,11 @@ export default function UsernamePage() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        // Get current authenticated user
+        // Get current authenticated user (but don't require it)
         const { data: { user } } = await supabase.auth.getUser()
         setCurrentUser(user)
 
-        // Fetch the profile user by username
+        // Fetch the profile user by username (this should work without authentication)
         const { data: profile, error } = await supabase
           .from("users")
           .select("*")
@@ -390,30 +390,15 @@ export default function UsernamePage() {
 
         if (error || !profile) {
           // Username doesn't exist
-          if (user) {
-            // Check if current user has no username - they might need to create one
-            const { data: currentUserProfile } = await supabase
-              .from("users")
-              .select("*")
-              .eq("id", user.id)
-              .single()
-
-            if (currentUserProfile && !currentUserProfile.username) {
-              setShowCreateUsername(true)
-              setLoading(false)
-              return
-            }
-          }
-          
-          // Username not found and user doesn't need to create username
-          router.push("/404")
+          setLoading(false)
+          // Don't redirect immediately, show the "username not found" UI
           return
         }
 
         setProfileUser(profile)
         setIsOwnProfile(user ? user.id === profile.id : false)
 
-        // Fetch usage data for the profile user
+        // Fetch usage data for the profile user (should be publicly readable)
         const { data: usage, error: usageError } = await supabase
           .from("daily_usage")
           .select("*")
@@ -422,13 +407,15 @@ export default function UsernamePage() {
 
         if (usageError) {
           console.error("Error fetching usage data:", usageError)
+          // Don't fail completely, just show empty data
+          setUsageData([])
         } else {
           setUsageData(usage || [])
         }
 
       } catch (error) {
         console.error("Error fetching data:", error)
-        router.push("/404")
+        // Don't redirect on error, just show empty state
       } finally {
         setLoading(false)
         setLoadingUsage(false)
@@ -438,7 +425,7 @@ export default function UsernamePage() {
     if (username) {
       fetchData()
     }
-  }, [username, supabase, router])
+  }, [username, supabase])
 
   const handleSignOut = async () => {
     const { error } = await supabase.auth.signOut()
@@ -498,7 +485,42 @@ export default function UsernamePage() {
   }
 
   if (!profileUser) {
-    return null
+    // Username doesn't exist - show 404-like page
+    return (
+      <div className="min-h-screen bg-white flex items-center justify-center" style={{ fontFamily: "monospace" }}>
+        <div className="max-w-md w-full text-center space-y-6">
+          <div>
+            <h2 className="text-3xl font-bold text-black">
+              User Not Found
+            </h2>
+            <p className="mt-2 text-gray-600">
+              The username @{username} doesn't exist.
+            </p>
+          </div>
+
+          {currentUser && (
+            <div className="space-y-4">
+              <p className="text-sm text-gray-600">
+                Would you like to claim this username?
+              </p>
+              <button
+                onClick={handleCreateUsername}
+                className="w-full bg-black hover:bg-gray-800 text-white px-6 py-3 rounded-md font-medium transition-colors duration-200"
+              >
+                Claim @{username}
+              </button>
+            </div>
+          )}
+
+          <button
+            onClick={() => router.push("/")}
+            className="text-gray-600 hover:text-black transition-colors duration-200"
+          >
+            ← Back to Home
+          </button>
+        </div>
+      </div>
+    )
   }
 
   const totalTime = usageData.reduce(

@@ -27,7 +27,7 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(new URL('/a/dashboard', req.url))
   }
 
-  if (!session && req.nextUrl.pathname === '/create-username') {
+  if (!session && req.nextUrl.pathname === '/a/create-username') {
     return NextResponse.redirect(new URL('/auth/login', req.url))
   }
 
