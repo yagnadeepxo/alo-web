@@ -459,20 +459,6 @@ export default function UsernamePage() {
             </p>
           </div>
 
-          {currentUser && (
-            <div className="space-y-4">
-              <p className="text-sm text-gray-600">
-                Would you like to claim this username?
-              </p>
-              <button
-                onClick={handleCreateUsername}
-                className="w-full bg-black hover:bg-gray-800 text-white px-6 py-3 rounded-md font-medium transition-colors duration-200"
-              >
-                Create Username
-              </button>
-            </div>
-          )}
-
           <button
             onClick={() => router.push("/")}
             className="text-gray-600 hover:text-black transition-colors duration-200"
